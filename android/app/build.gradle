@@ -1,0 +1,53 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.oasis.hedgehogs'
+    compileSdk 36
+
+    defaultConfig {
+        applicationId "com.oasis.hedgehogs"
+        minSdk 24
+        targetSdk 36
+        versionCode 1
+        versionName "1.0"
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+// ينسخ ملفات اللعبة من جذر المستودع إلى التطبيق عند كل بناء،
+// فأي تعديل على اللعبة يدخل التطبيق بدون نسخ يدوي
+abstract class CopyGameTask extends DefaultTask {
+    @InputFiles abstract ConfigurableFileCollection getGameFiles()
+    @Internal abstract DirectoryProperty getGameRoot()
+    @OutputDirectory abstract DirectoryProperty getOutputDir()
+    @javax.inject.Inject abstract FileSystemOperations getFs()
+
+    @TaskAction
+    void copyGame() {
+        fs.sync {
+            from(gameRoot) {
+                include 'index.html', 'css/**', 'js/**', 'assets/**'
+                exclude 'assets/family.png', 'assets/gift.png'
+            }
+            into outputDir
+        }
+    }
+}
+
+def webRoot = rootProject.layout.projectDirectory.dir('..')
+def copyGame = tasks.register('copyGame', CopyGameTask) {
+    gameRoot.set(webRoot)
+    gameFiles.from(webRoot.file('index.html'), webRoot.dir('css'), webRoot.dir('js'), webRoot.dir('assets'))
+}
+
+androidComponents {
+    onVariants(selector().all()) { variant ->
+        variant.sources.assets.addGeneratedSourceDirectory(copyGame) { it.outputDir }
+    }
+}
