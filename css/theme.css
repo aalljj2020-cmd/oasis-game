@@ -1,0 +1,7 @@
+/* التصميم: الخط والألوان العامة */
+@import url('https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@400;500;600;700;800&display=swap');
+:root{
+ --ink:#24434a;--muted:#71858a;--cream:#f7f0e3;--paper:#fffdf8;--teal:#287f78;
+ --teal-dark:#1b625e;--gold:#e5ae53;--coral:#e77f69;--line:#e7dfd0;
+ --shadow:0 12px 28px #4b625018;
+}
