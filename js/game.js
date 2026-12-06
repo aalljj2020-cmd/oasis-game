@@ -59,28 +59,26 @@ function save(){
 
 const multiplier=()=>Math.min(5,Math.max(1,data.streak));
 
-// تدرج صعوبة متنوع: 3 مراحل سهلة، بعدها تنوع بين المتوسط والصعب
-const sizeProgression = [5, 5, 5, 6, 7, 6, 8, 7, 9, 8, 9, 10];
-function stageSize(stage){
- return sizeProgression[Math.min(stage - 1, sizeProgression.length - 1)];
-}
+// الصعوبة والحجم والقلوب: انظر js/levels.js
 
 function showScreen(id){
  const home=$("home"), game=$("game");
  if(home)home.classList.toggle("active",id==="home");
  if(game)game.classList.toggle("active",id==="game");
+ document.body.dataset.screen=id;
  window.scrollTo({top:0,behavior:"instant"});
 }
 
 function updateHome(){
  const mult=multiplier(), isMax=mult>=5;
  $("homeStreak").textContent=data.streak;
- $("homeMultiplier").textContent="×"+mult+(isMax?" (حد أقصى)":"");
+ $("homeMultiplier").textContent=mult+"x";
  $("homeMultiplier").classList.toggle("max",isMax);
  $("homeStreakCard").classList.toggle("max-mult",isMax);
  $("homeCoins").textContent=data.coins.toLocaleString("en-US");
- $("homeStage").textContent=data.stage;
- $("startGame").innerHTML=(puzzle&&!finished)?"استئناف الرحلة <span>←</span>":"انطلق إلى الواحة <span>←</span>";
+ const nowLv=levelInfo(data.stage);
+ $("homeStage").textContent=data.stage+(nowLv.challenge?" ★":"");
+ $("startGame").querySelector(".play-label").textContent=(puzzle&&!finished)?"استئناف الرحلة":"انطلق إلى الواحة";
 }
 
 
@@ -199,8 +197,17 @@ function eraseCellDOM(i){
 
 function updateHUD(){
  const mult=multiplier(), isMax=mult>=5;
- $("stagePill").textContent="المرحلة "+data.stage;
- $("hearts").textContent="♥ ".repeat(hearts)||"—";
+ const shown=levelInfo(puzzle&&puzzle.level?puzzle.level.stage:data.stage);
+ $("stagePill").textContent="المرحلة "+shown.stage+(shown.challenge?" · تحدي":"");
+ $("stagePill").classList.toggle("challenge",shown.challenge);
+ const heartBox=$("hearts");
+ heartBox.replaceChildren();
+ for(let k=0;k<hearts;k++){
+  const hi=document.createElement("img");
+  hi.src="assets/ui/heart.png"; hi.alt="♥"; hi.className="heart-i"; hi.draggable=false;
+  heartBox.append(hi);
+ }
+ if(!hearts)heartBox.textContent="—";
  $("gameCoins").textContent=data.coins.toLocaleString("en-US");
  $("gameMultiplier").textContent="×"+mult+(isMax?" ★":"");
  $("gameMultBox").classList.toggle("max-mult",isMax);
@@ -215,14 +222,16 @@ function startStage(){
  clearTimeout(endTimer);
  Hedgehog.stop();
  showScreen("game");
- const n=stageSize(data.stage);
- hearts=3;
+ const lv=levelInfo(data.stage);
+ const n=lv.size;
+ hearts=lv.hearts;
  finished=false;
  paused=false;
  setNotice("جاري توليد لغز منطقي...");
  
  setTimeout(()=>{
-  puzzle=generatePuzzle(n,data.stage);
+  puzzle=generatePuzzle(n,data.stage,lv.tier);
+  puzzle.level=lv;
   marks=Array(n*n).fill(0);
   buildBoard();
   setNotice("ضع قنفذاً واحداً في كل صف وعمود ولون");
@@ -282,7 +291,9 @@ function wrongMove(i){
   showModal(
    "انتهت القلوب",
    "💔",
-   "نفدت قلوبك الثلاثة وتصفّرت السلسلة إلى ×1. سنعيد نفس المرحلة في هذه الصفحة.",
+   puzzle.level&&puzzle.level.challenge
+    ?"خسرت قلبك الوحيد في مرحلة التحدي وتصفّرت السلسلة إلى ×1. سنعيد نفس المرحلة."
+    :"نفدت قلوبك الثلاثة وتصفّرت السلسلة إلى ×1. سنعيد نفس المرحلة في هذه الصفحة.",
    [{text:"إعادة نفس المرحلة",primary:true,fn:retrySamePuzzle}],
    false 
   );
@@ -344,11 +355,12 @@ function checkWin(){
    }
  }
 
+ const wasChallenge=!!(puzzle.level&&puzzle.level.challenge);
  data.streak++;
  data.wins++;
  data.stage++;
  const mult=multiplier();
- const reward=hearts*mult;
+ const reward=(wasChallenge?LEVELS.CHALLENGE_REWARD:hearts)*mult;
  data.coins+=reward;
  data.totalStars+=hearts;
 
@@ -366,9 +378,9 @@ function checkWin(){
  
  endTimer=setTimeout(() => {
    showModal(
-    "انتصار!",
+    wasChallenge?"انتصرت في التحدي!":"انتصار!",
     "🏆",
-    "",
+    "حصلت على "+reward+" عملة",
     [
      {text:"المرحلة التالية",primary:true,fn:()=>{closeModal();startStage();}},
      {text:"الرئيسية",fn:()=>{closeModal();showScreen("home");updateHome();}}
@@ -381,7 +393,7 @@ function retrySamePuzzle(){
  if(!puzzle)return;
  Hedgehog.stop();
  marks=Array(puzzle.n*puzzle.n).fill(0);
- hearts=3;
+ hearts=puzzle.level?puzzle.level.hearts:LEVELS.NORMAL_HEARTS;
  finished=false;
  paused=false;
  closeModal();
@@ -806,6 +818,10 @@ board.addEventListener("pointercancel",e=>{
  clearTimeout(longPressTimer);
  if(gesture&&gesture.id===e.pointerId)gesture=null;
 });
+
+// منع تحديد النص والقائمة عند الضغط الطويل
+document.addEventListener("contextmenu",e=>e.preventDefault());
+document.addEventListener("selectstart",e=>e.preventDefault());
 
 load();
 updateHome();

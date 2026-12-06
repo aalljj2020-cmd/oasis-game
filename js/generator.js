@@ -1,4 +1,5 @@
-/* توليد اللغز والتحقق منه (منقول كما هو من الملف الأصلي) */
+/* توليد اللغز والتحقق منه.
+   كل لغز يخرج من هنا له حل واحد فقط (يتأكد منه الكود قبل ما يعرضه). */
 "use strict";
 
 function shuffled(arr){
@@ -40,136 +41,129 @@ function isAdjacent(a,b,n){
  return Math.abs(r1-r2)<=1&&Math.abs(c1-c2)<=1;
 }
 
-function growLogicRegions(solution,n,stage){
- const regions=Array(n*n).fill(-1);
- const solIndices=solution.map((c,r)=>r*n+c);
+// مواصفات كل مستوى: spread=تفاوت أحجام المناطق، strip=احتمال المناطق الطويلة،
+// single=احتمال وجود منطقة من مربع واحد، logic=يُفضّل لغز ينحل بالمنطق البسيط
+const TIER_PROFILE={
+ easy:      {spread:1.0, strip:0.15, single:0.30, logic:true},
+ medium:    {spread:1.6, strip:0.30, single:0.15, logic:true},
+ hard:      {spread:2.2, strip:0.40, single:0.05, logic:false},
+ challenge: {spread:2.6, strip:0.50, single:0.00, logic:false}
+};
 
- // نسبة ظهور المربعات الفردية (اللون الواحد) نادرة جداً
- const singleCellQuota = Math.random() < 0.6 ? 0 : 1;
- const singleSet=new Set(shuffled([...Array(n).keys()]).slice(0,Math.min(singleCellQuota,n-1)));
+function neighbors4(i,n){
+ const r=Math.floor(i/n), c=i%n, out=[];
+ if(r>0)out.push(i-n);
+ if(r<n-1)out.push(i+n);
+ if(c>0)out.push(i-1);
+ if(c<n-1)out.push(i+1);
+ return out;
+}
 
- const frontiers=Array.from({length:n},()=>[]);
- const sizes=Array(n).fill(1);
- const targetCaps=Array.from({length:n},(_,k)=>{
-  if(singleSet.has(k))return 1;
-  const roll=Math.random();
-  if(roll<0.25)return 2;
-  if(roll<0.55)return 3;
-  if(roll<0.85)return 4;
-  return Math.min(n, 6);
- });
+// يبني مناطق متصلة بأحجام متنوعة (كبيرة وصغيرة وطويلة)، وكل منطقة فيها خانة من الحل
+function growRegions(solution,n,tier){
+ const prof=TIER_PROFILE[tier]||TIER_PROFILE.medium;
+ const N=n*n, regions=Array(N).fill(-1);
+ const sol=solution.map((c,r)=>r*n+c);
+ const single=Array(n).fill(false);
+ if(Math.random()<prof.single)single[Math.floor(Math.random()*n)]=true;
 
- for(let r=0;r<n;r++){
-  const idx=solIndices[r];
-  regions[idx]=r;
-  if(!singleSet.has(r)){
-   frontiers[r].push(idx);
-  }
- }
+ const w=Array.from({length:n},(_,k)=>single[k]?0:0.35+Math.random()*prof.spread);
+ const sum=w.reduce((a,b)=>a+b,0)||1;
+ const target=w.map((x,k)=>single[k]?1:Math.max(2,x/sum*(N-single.filter(Boolean).length)));
+ const dir=Array.from({length:n},()=>Math.random()<prof.strip?(Math.random()<0.5?1:n):0);
 
- let remaining=n*n-n, guard=0;
+ const cells=Array.from({length:n},()=>[]);
+ sol.forEach((idx,k)=>{regions[idx]=k;cells[k].push(idx);});
+ let left=N-n;
 
- while(remaining>0&&guard++<n*n*12){
-  const activeColors=shuffled([...Array(n).keys()].filter(k=>!singleSet.has(k)&&frontiers[k].length>0));
-  if(!activeColors.length)break;
-
-  activeColors.sort((a,b)=>(sizes[a]/targetCaps[a])-(sizes[b]/targetCaps[b])+(Math.random()*0.4-0.2));
-
-  for(const k of activeColors){
-   if(remaining<=0)break;
-   const f=frontiers[k];
-   let expanded=false;
-   while(f.length>0){
-    const pickIdx=Math.floor(Math.random()*f.length);
-    const cell=f[pickIdx];
-    const r=Math.floor(cell/n), c=cell%n;
-    const neighbors=[];
-    if(r>0&&regions[(r-1)*n+c]===-1)neighbors.push((r-1)*n+c);
-    if(r<n-1&&regions[(r+1)*n+c]===-1)neighbors.push((r+1)*n+c);
-    if(c>0&&regions[r*n+(c-1)]===-1)neighbors.push(r*n+(c-1));
-    if(c<n-1&&regions[r*n+(c+1)]===-1)neighbors.push(r*n+(c+1));
-
-    if(neighbors.length>0){
-     neighbors.sort((a,b)=>{
-      const aNear=solIndices.some(s=>isAdjacent(a,s,n))?1:0;
-      const bNear=solIndices.some(s=>isAdjacent(b,s,n))?1:0;
-      return (bNear-aNear)+(Math.random()*0.6-0.3);
-     });
-     const nextCell=neighbors[0];
-     regions[nextCell]=k;
-     sizes[k]++;
-     f.push(nextCell);
-     remaining--;
-     expanded=true;
-     break;
-    }else{
-     f.splice(pickIdx,1);
-    }
+ while(left>0){
+  const order=shuffled([...Array(n).keys()]).sort((a,b)=>cells[a].length/target[a]-cells[b].length/target[b]);
+  let grew=false;
+  for(const k of order){
+   if(single[k])continue;
+   const cand=[];
+   for(const c of cells[k])for(const nb of neighbors4(c,n))if(regions[nb]===-1)cand.push([nb,c]);
+   if(!cand.length)continue;
+   let pick=cand[Math.floor(Math.random()*cand.length)];
+   if(dir[k]&&Math.random()<0.8){
+    const aligned=cand.filter(([nb,c])=>Math.abs(nb-c)===dir[k]);
+    if(aligned.length)pick=aligned[Math.floor(Math.random()*aligned.length)];
    }
-   if(expanded&&sizes[k]>=targetCaps[k]){
-    frontiers[k]=[];
-   }
+   regions[pick[0]]=k;cells[k].push(pick[0]);left--;grew=true;
+   break;
   }
+  if(!grew)break;
  }
-
- let fillGuard=0;
- while(remaining>0&&fillGuard++<n*n*5){
-  for(let i=0;i<n*n;i++){
+ // أي مربع بقي بدون منطقة ينضم لأقرب منطقة مجاورة
+ for(let guard=0;left>0&&guard<N;guard++){
+  for(let i=0;i<N;i++){
    if(regions[i]!==-1)continue;
-   const r=Math.floor(i/n), c=i%n;
-   const adj=[
-    r>0?regions[(r-1)*n+c]:-1,
-    r<n-1?regions[(r+1)*n+c]:-1,
-    c>0?regions[r*n+(c-1)]:-1,
-    c<n-1?regions[r*n+(c+1)]:-1
-   ].filter(v=>v!==-1&&!singleSet.has(v));
-
-   if(adj.length){
-    regions[i]=adj[Math.floor(Math.random()*adj.length)];
-    remaining--;
-   }
-  }
-  if(remaining>0&&fillGuard>n*n*2){
-   for(let i=0;i<n*n;i++){
-    if(regions[i]!==-1)continue;
-    const r=Math.floor(i/n), c=i%n;
-    const adj=[
-     r>0?regions[(r-1)*n+c]:-1,
-     r<n-1?regions[(r+1)*n+c]:-1,
-     c>0?regions[r*n+(c-1)]:-1,
-     c<n-1?regions[r*n+(c+1)]:-1
-    ].filter(v=>v!==-1);
-    if(adj.length){
-     regions[i]=adj[0];
-     remaining--;
-    }
-   }
+   const adj=neighbors4(i,n).map(j=>regions[j]).filter(v=>v!==-1);
+   if(adj.length){regions[i]=adj[Math.floor(Math.random()*adj.length)];left--;}
   }
  }
  return regions;
 }
 
-function countSolutions(regions, n, limit=2) {
- let count = 0;
- let cols = Array(n).fill(false);
- let regs = Array(n).fill(false);
- 
- function backtrack(row, lastCol) {
-  if (count >= limit) return;
-  if (row === n) { count++; return; }
-  for (let col = 0; col < n; col++) {
-   if (cols[col] || regs[regions[row * n + col]]) continue;
-   if (row > 0 && Math.abs(col - lastCol) <= 1) continue;
-   
-   cols[col] = true;
-   regs[regions[row * n + col]] = true;
-   backtrack(row + 1, col);
-   cols[col] = false;
-   regs[regions[row * n + col]] = false;
+// يرجع حتى limit حل للغز (كل حل: رقم العمود لكل صف)
+function findSolutions(regions,n,limit=2){
+ const out=[], cols=Array(n).fill(false), regs=Array(n).fill(false), path=Array(n).fill(-1);
+ (function go(row){
+  if(out.length>=limit)return;
+  if(row===n){out.push(path.slice());return;}
+  for(let c=0;c<n;c++){
+   if(cols[c])continue;
+   const g=regions[row*n+c];
+   if(regs[g])continue;
+   if(row>0&&Math.abs(c-path[row-1])<=1)continue;
+   cols[c]=regs[g]=true;path[row]=c;
+   go(row+1);
+   cols[c]=regs[g]=false;
   }
+ })(0);
+ return out;
+}
+
+function countSolutions(regions,n,limit=2){
+ return findSolutions(regions,n,limit).length;
+}
+
+// هل تبقى المنطقة متصلة لو شلنا منها المربع i؟
+function stillConnected(regions,n,region,removed){
+ const members=[];
+ for(let j=0;j<n*n;j++)if(regions[j]===region&&j!==removed)members.push(j);
+ if(!members.length)return false;
+ const seen=new Set([members[0]]), stack=[members[0]];
+ while(stack.length){
+  const c=stack.pop();
+  for(const nb of neighbors4(c,n))if(regions[nb]===region&&nb!==removed&&!seen.has(nb)){seen.add(nb);stack.push(nb);}
  }
- backtrack(0, -2);
- return count;
+ return seen.size===members.length;
+}
+
+// إذا للغز حل ثاني، نغيّر منطقة مربع واحد من الحل الثاني حتى يبطل، ونكرر لين يبقى حل واحد
+function makeUnique(regions,solution,n,maxIter=200){
+ const solCells=new Set(solution.map((c,r)=>r*n+c));
+ for(let it=0;it<maxIter;it++){
+  const sols=findSolutions(regions,n,2);
+  if(sols.length===1)return true;
+  if(!sols.length)return false;
+  const alt=sols.find(s=>s.some((c,r)=>c!==solution[r]));
+  const moves=[];
+  alt.forEach((c,r)=>{
+   const i=r*n+c;
+   if(solCells.has(i))return;
+   const g=regions[i];
+   for(const j of neighbors4(i,n)){
+    const h=regions[j];
+    if(h!==g&&stillConnected(regions,n,g,i))moves.push([i,h]);
+   }
+  });
+  if(!moves.length)return false;
+  const [i,h]=moves[Math.floor(Math.random()*moves.length)];
+  regions[i]=h;
+ }
+ return false;
 }
 
 // محرك التحليل المنطقي
@@ -275,28 +269,23 @@ function isLogicallySolvable(regions, n, givenIndices = []) {
  return starsCount === n;
 }
 
-function generatePuzzle(n, stage) {
- // نحاول 3000 مرة إيجاد لغز ينحل بالمنطق 100% بدون أي تدخل أو هدايا
- for (let attempt = 0; attempt < 3000; attempt++) {
-  const solution = solutionFor(n);
-  const regions = growLogicRegions(solution, n, stage);
-  
-  if (countSolutions(regions, n) === 1) {
-   if (isLogicallySolvable(regions, n, [])) {
-    return { n, solution, regions, givens: [] };
-   }
-  }
+// يولّد لغزاً بحل واحد مضمون. tier: easy | medium | hard | challenge
+function generatePuzzle(n,stage,tier="medium"){
+ const prof=TIER_PROFILE[tier]||TIER_PROFILE.medium;
+ let best=null;
+ for(let attempt=0;attempt<600;attempt++){
+  const solution=solutionFor(n);
+  const regions=growRegions(solution,n,tier);
+  if(!makeUnique(regions,solution,n))continue;
+  // نرفض المناطق الضخمة جداً، وأكثر من منطقة من مربع واحد
+  const sizes=Array(n).fill(0);regions.forEach(r=>sizes[r]++);
+  const tooBig=Math.max(...sizes)>Math.max(6,Math.round(n*n*0.28));
+  const singles=sizes.filter(v=>v===1).length;
+  if(attempt<300&&(tooBig||singles>(tier==="easy"?1:1)))continue;
+  const puzzle={n,solution,regions,givens:[]};
+  if(!best)best=puzzle;
+  // نفضّل لغزاً ينحل بالمنطق البسيط في المراحل السهلة والمتوسطة، لكن لا ننتظر كثير
+  if(!prof.logic||attempt>=120||isLogicallySolvable(regions,n,[]))return puzzle;
  }
- 
- // خطة بديلة في حال فشل التوليد (نادرة جداً): نضع مفتاح الحل
- const solution = solutionFor(n);
- const regions = growLogicRegions(solution, n, stage);
- for (let r = 0; r < n; r++) {
-   const c = solution[r];
-   const idx = r * n + c;
-   if (isLogicallySolvable(regions, n, [idx])) {
-     return { n, solution, regions, givens: [{ row: r, col: c, index: idx }] };
-   }
- }
- return { n, solution, regions, givens: [] };
+ return best;
 }
