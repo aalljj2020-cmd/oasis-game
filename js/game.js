@@ -72,9 +72,6 @@ function showScreen(id){
 function updateHome(){
  const mult=multiplier(), isMax=mult>=5;
  $("homeStreak").textContent=data.streak;
- $("homeMultiplier").textContent=mult+"x";
- $("homeMultiplier").classList.toggle("max",isMax);
- $("homeStreakCard").classList.toggle("max-mult",isMax);
  $("homeCoins").textContent=data.coins.toLocaleString("en-US");
  const nowLv=levelInfo(data.stage);
  $("homeStage").textContent=data.stage+(nowLv.challenge?" ★":"");
@@ -377,15 +374,8 @@ function checkWin(){
  vibrateDevice([35,30,55]);
  
  endTimer=setTimeout(() => {
-   showModal(
-    wasChallenge?"انتصرت في التحدي!":"انتصار!",
-    "🏆",
-    "حصلت على "+reward+" عملة",
-    [
-     {text:"المرحلة التالية",primary:true,fn:()=>{closeModal();startStage();}},
-     {text:"الرئيسية",fn:()=>{closeModal();showScreen("home");updateHome();}}
-    ]
-   );
+   showWin(wasChallenge,reward);
+
  }, Hedgehog.total());
 }
 
@@ -556,7 +546,7 @@ function showColorPicker(){
 
 function showModal(title,emoji,desc,actions, dismissible=true){
  const modal=$("modal");
- modal.replaceChildren();
+ modal.replaceChildren();modal.classList.remove("win");
  const e=document.createElement("div");e.className="modal-emoji";e.textContent=emoji;
  const h=document.createElement("h2");h.textContent=title;
  
@@ -583,7 +573,29 @@ function showModal(title,emoji,desc,actions, dismissible=true){
  $("modalBackdrop").dataset.dismissible = dismissible ? "true" : "false";
 }
 
-function closeModal(){$("modalBackdrop").classList.remove("show");}
+let winTimer=null;
+function closeModal(){clearInterval(winTimer);$("modalBackdrop").classList.remove("show");}
+
+// نافذة الفوز: قنفذ فرحان يقفز، تهانينا، وزر المرحلة التالية كبير بالنص (شكل فقط)
+function showWin(wasChallenge,reward){
+ const modal=$("modal");
+ modal.replaceChildren();
+ modal.classList.add("win");
+ const img=document.createElement("img");
+ img.className="win-hog";img.draggable=false;img.alt="";img.src=SKIN.happy[0];
+ let f=0;clearInterval(winTimer);
+ winTimer=setInterval(()=>{f=(f+1)%SKIN.happy.length;img.src=SKIN.happy[f];},SKIN.frameMs);
+ const h=document.createElement("h2");h.textContent=wasChallenge?"تهانينا! انتصرت في التحدي":"تهانينا!";
+ const p=document.createElement("p");p.textContent="حصلت على "+reward+" عملة";
+ const b=document.createElement("button");b.type="button";b.className="primary next-big";
+ const t1=document.createElement("span");t1.textContent="المرحلة التالية";
+ const t2=document.createElement("strong");t2.textContent=data.stage;
+ b.append(t1,t2);
+ b.onclick=()=>{closeModal();startStage();};
+ modal.append(img,h,p,b);
+ $("modalBackdrop").classList.add("show");
+ $("modalBackdrop").dataset.dismissible="false";
+}
 
 function showSettings(){
  const modal=$("modal");

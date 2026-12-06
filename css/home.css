@@ -15,6 +15,7 @@ body:not([data-screen="home"]) .scene{opacity:0}
 
 /* الرئيسية: تخطيط مطلق مطابق لتصميم الصورة، صفحة واحدة بدون تمرير */
 body[data-screen="home"] .app{padding:0;width:100%;max-width:none;min-height:0}
+html:has(body[data-screen="home"]),body[data-screen="home"]{overflow:hidden;height:100dvh}
 #home.active{display:block;position:fixed;inset:0;width:min(100%,520px);margin:0 auto;overflow:hidden}
 #home .abs{position:absolute}
 .home-top{position:absolute;top:1.2%;right:3.5%;z-index:3;direction:ltr}
@@ -33,26 +34,26 @@ body[data-screen="home"] .app{padding:0;width:100%;max-width:none;min-height:0}
 .stat-cards{display:contents}
 .card{position:absolute;width:min(21vw,12dvh);background:center/100% 100% no-repeat;color:#4a2b12;text-align:center}
 .card-flame{background-image:url(../assets/ui/panel_flame.png);aspect-ratio:198/214;top:3.2%;left:0}
-.card-trophy{background-image:url(../assets/ui/panel_trophy.png);aspect-ratio:189/211;top:19.2%;left:.5%}
-.card-flag{background-image:url(../assets/ui/panel_flag.png);aspect-ratio:190/202;top:75.2%;left:.5%}
+.card-flag{background-image:url(../assets/ui/panel_flag.png);aspect-ratio:190/202;position:relative;flex:0 0 19vw;width:19vw;top:auto;left:auto}
 .card .card-label,.card .card-value{position:absolute;left:0;right:0}
 .card .card-label{bottom:30%;font-size:clamp(.5rem,2.3vw,.7rem);font-weight:700;line-height:1.1}
 .card .card-value{bottom:7%;font-size:clamp(1rem,5.4vw,1.5rem);font-weight:800;line-height:1.1}
 .stat-cards.max-mult .card-trophy .card-value{color:#b45f00}
 
 /* بطاقة الرصيد والصندوق */
-.coin-row{display:contents}
-.coin-plate{position:absolute;top:70.6%;left:17vw;width:54vw;max-width:280px;aspect-ratio:2.86;flex-direction:row;direction:ltr;justify-content:flex-start;padding:0 6% 0 8%;gap:4%}
+.coin-row{position:absolute;top:70%;left:2vw;right:2vw;display:flex;align-items:center;justify-content:center;gap:1.5vw;direction:ltr}
+.coin-row>*{direction:rtl}
+.coin-plate{position:relative;flex:1 1 auto;min-width:0;aspect-ratio:2.86;max-height:8.4dvh;flex-direction:row;direction:ltr;justify-content:flex-start;padding:0 5% 0 7%;gap:3%}
 .coin-icon{height:92%;aspect-ratio:1;object-fit:contain;filter:drop-shadow(0 2px 2px #0003)}
 .coin-text{direction:rtl;flex:1;text-align:center}
 .coin-text .card-label{font-size:clamp(.6rem,2.7vw,.8rem);font-weight:700}
 .coin-text .card-value{font-size:clamp(1.15rem,6vw,1.7rem);font-weight:800;line-height:1.05}
-.chest{position:absolute;top:69.8%;right:4%;width:25vw;max-width:130px;max-height:11dvh;object-fit:contain;filter:drop-shadow(0 4px 4px #0003)}
+.chest{position:relative;flex:0 0 20vw;width:20vw;max-height:10dvh;object-fit:contain;filter:drop-shadow(0 4px 4px #0003)}
 
 /* زر اللعب */
-.play-btn{position:absolute;top:81%;left:50%;transform:translateX(-50%);width:min(66vw,36dvh);max-width:340px;aspect-ratio:630/170;background:url(../assets/ui/btn_play.png) center/100% 100% no-repeat;transition:transform .12s;filter:drop-shadow(0 5px 5px #0003)}
+.play-btn{position:absolute;top:80%;left:50%;transform:translateX(-50%);width:min(64vw,34dvh);max-width:330px;aspect-ratio:630/170;background:url(../assets/ui/btn_play.png) center/100% 100% no-repeat;transition:transform .12s;filter:drop-shadow(0 5px 5px #0003)}
 .play-btn:active{transform:translateX(-50%) scale(.97)}
-.play-label{position:absolute;top:0;bottom:4%;left:13%;right:30%;display:grid;place-items:center;color:#fff;font-weight:800;font-size:clamp(1.15rem,6.4vw,1.9rem);text-shadow:0 2px 0 #1b4d12,0 3px 6px #0006;white-space:nowrap}
+.play-label{position:absolute;top:0;bottom:6%;left:12%;right:26%;display:grid;place-items:center;color:#fff;font-weight:800;font-size:clamp(.9rem,4.6vw,1.35rem);text-shadow:0 2px 0 #1b4d12,0 3px 6px #0006;white-space:nowrap}
 
 /* الشريط العلوي للعبة: ثابت ويعرض مجموع العملات */
 .game-head{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;margin:-8px -4px 6px;padding:6px 4px;background:linear-gradient(#f7f0e3 78%,#f7f0e300)}
@@ -70,11 +71,18 @@ body[data-screen="home"] .app{padding:0;width:100%;max-width:none;min-height:0}
 .cell{border-radius:7px}
 
 /* ملصق التعليمات أسفل شاشة اللعب */
-.rules{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;margin-top:8px;padding:8px;background:var(--paper);border:1px solid var(--line);border-radius:16px;scrollbar-width:none}
-.rules::-webkit-scrollbar{display:none}
-.rule{flex:0 0 86%;scroll-snap-align:start;display:flex;align-items:center;gap:10px;background:#f6eee1;border-radius:12px;padding:8px 10px;font-weight:700;font-size:.82rem;color:#6b4a2f;line-height:1.35}
-.rule-ico{direction:ltr;flex:0 0 auto;display:grid;grid-template-columns:repeat(3,1fr);gap:2px;width:54px;height:54px}
-.rule-ico i{display:grid;place-items:center;background:#e6c9bb;border-radius:3px;position:relative}
+.rules{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}
+.rule{display:flex;flex-direction:column;align-items:center;gap:5px;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:7px 4px;font-weight:700;font-size:.68rem;color:#6b4a2f;line-height:1.25;text-align:center}
+.rule-ico{direction:ltr;display:grid;grid-template-columns:repeat(3,1fr);gap:2px;width:38px;height:38px}
+.rule-ico i{display:grid;place-items:center;background:#e6c9bb;border-radius:2px;position:relative}
 .rule-ico i.x{background:#c9794a}
-.rule-ico i.x::before{content:"✕";color:#fff;font-style:normal;font-size:10px;font-weight:900;line-height:1}
+.rule-ico i.x::before{content:"✕";color:#fff;font-style:normal;font-size:8px;font-weight:900;line-height:1}
 .rule-ico i.h img{width:100%;height:100%;object-fit:contain}
+
+/* نافذة الفوز */
+.modal.win{padding:18px 20px 22px}
+.win-hog{width:132px;height:132px;object-fit:contain;display:block;margin:0 auto;animation:hop .55s ease-in-out infinite}
+@keyframes hop{0%,100%{transform:translateY(0)}45%{transform:translateY(-22px)}}
+.modal.win h2{font-size:1.7rem;color:var(--teal-dark)}
+.next-big{display:flex;flex-direction:column;align-items:center;gap:2px;padding:16px 18px;font-size:1.3rem}
+.next-big strong{font-size:1.05rem;opacity:.9}
