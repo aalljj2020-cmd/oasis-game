@@ -6,7 +6,6 @@ img{-webkit-user-drag:none;user-drag:none}
 
 /* خلفية المشهد: تظهر في الرئيسية فقط */
 body[data-screen="home"]{background:transparent}
-body[data-screen="home"] .app{padding:8px 14px 12px}
 .scene{position:fixed;inset:0;z-index:-1;background:#8fcdf5 url(../assets/ui/bg_home.webp) center top/cover no-repeat;transition:opacity .25s}
 body:not([data-screen="home"]) .scene{opacity:0}
 
@@ -14,43 +13,45 @@ body:not([data-screen="home"]) .scene{opacity:0}
 .img-btn img{width:100%;height:100%;object-fit:contain}
 .img-btn:active{transform:scale(.94)}
 
-#home.active{display:flex;flex-direction:column;align-items:center;gap:.9dvh;min-height:calc(100dvh - 20px)}
-.home-top{width:100%;display:flex;justify-content:flex-end;direction:ltr;height:5.5dvh;margin-bottom:-1dvh;position:relative;z-index:3}
-.home-top .img-btn{width:5.5dvh;height:5.5dvh;min-width:40px;min-height:40px}
-.home-logo{height:16dvh;max-width:88%;object-fit:contain;filter:drop-shadow(0 6px 6px #0003)}
+/* الرئيسية: تخطيط مطلق مطابق لتصميم الصورة، صفحة واحدة بدون تمرير */
+body[data-screen="home"] .app{padding:0;width:100%;max-width:none;min-height:0}
+#home.active{display:block;position:fixed;inset:0;width:min(100%,520px);margin:0 auto;overflow:hidden}
+#home .abs{position:absolute}
+.home-top{position:absolute;top:1.2%;right:3.5%;z-index:3;direction:ltr}
+.home-top .img-btn{width:min(11.5vw,7dvh);height:min(11.5vw,7dvh)}
+.home-logo{position:absolute;top:6.2%;left:50%;transform:translateX(-50%);height:15.5dvh;max-width:70%;object-fit:contain;filter:drop-shadow(0 6px 6px #0003)}
 
-/* اللوحات الكريمية (من لوحة الأصول) */
+/* اللوحات الكريمية */
 .plate{position:relative;background:url(../assets/ui/plate1.png) center/100% 100% no-repeat;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#4a2b12;font-weight:800}
 .plate-text{font-size:clamp(.74rem,3.3vw,.95rem);line-height:1.35}
-.tagline{height:8.5dvh;aspect-ratio:2.86;max-width:94%;padding:0 7%;margin-top:-1dvh}
+.tagline{position:absolute;top:22.3%;left:50%;transform:translateX(-50%);width:52vw;max-width:270px;aspect-ratio:2.86;padding:0 7%}
 .tagline .eyebrow{font-size:clamp(.62rem,2.8vw,.8rem);color:#8a5a2a;font-weight:800}
-.tip{height:6.8dvh;aspect-ratio:2.86;max-width:94%;padding:0 8%}
 
-.home-family{height:22dvh;max-width:96%;object-fit:contain;filter:drop-shadow(0 8px 8px #0003);margin-top:-.5dvh}
+.home-family{position:absolute;top:41%;left:50%;transform:translateX(-50%);width:72vw;max-width:380px;max-height:30dvh;object-fit:contain;filter:drop-shadow(0 8px 8px #0003)}
 
-/* بطاقات الإحصائيات */
-.stat-cards{display:flex;gap:2.4%;width:100%;justify-content:center}
-.card{position:relative;flex:1;max-width:30%;background:center/100% 100% no-repeat;color:#4a2b12;text-align:center}
-.card-flame{background-image:url(../assets/ui/panel_flame.png);aspect-ratio:198/214}
-.card-flag{background-image:url(../assets/ui/panel_flag.png);aspect-ratio:190/202}
-.card-trophy{background-image:url(../assets/ui/panel_trophy.png);aspect-ratio:189/211}
+/* بطاقات الإحصائيات على الأطراف كما في التصميم */
+.stat-cards{display:contents}
+.card{position:absolute;width:min(21vw,12dvh);background:center/100% 100% no-repeat;color:#4a2b12;text-align:center}
+.card-flame{background-image:url(../assets/ui/panel_flame.png);aspect-ratio:198/214;top:3.2%;left:0}
+.card-trophy{background-image:url(../assets/ui/panel_trophy.png);aspect-ratio:189/211;top:19.2%;left:.5%}
+.card-flag{background-image:url(../assets/ui/panel_flag.png);aspect-ratio:190/202;top:75.2%;left:.5%}
 .card .card-label,.card .card-value{position:absolute;left:0;right:0}
 .card .card-label{bottom:30%;font-size:clamp(.5rem,2.3vw,.7rem);font-weight:700;line-height:1.1}
 .card .card-value{bottom:7%;font-size:clamp(1rem,5.4vw,1.5rem);font-weight:800;line-height:1.1}
 .stat-cards.max-mult .card-trophy .card-value{color:#b45f00}
 
-/* بطاقة الرصيد */
-.coin-row{display:flex;align-items:center;justify-content:center;width:100%;direction:ltr;gap:0}
-.coin-plate{flex:0 1 66%;height:7.4dvh;aspect-ratio:2.86;flex-direction:row;direction:ltr;justify-content:flex-start;padding:0 6% 0 8%;gap:4%}
+/* بطاقة الرصيد والصندوق */
+.coin-row{display:contents}
+.coin-plate{position:absolute;top:70.6%;left:17vw;width:54vw;max-width:280px;aspect-ratio:2.86;flex-direction:row;direction:ltr;justify-content:flex-start;padding:0 6% 0 8%;gap:4%}
 .coin-icon{height:92%;aspect-ratio:1;object-fit:contain;filter:drop-shadow(0 2px 2px #0003)}
 .coin-text{direction:rtl;flex:1;text-align:center}
 .coin-text .card-label{font-size:clamp(.6rem,2.7vw,.8rem);font-weight:700}
 .coin-text .card-value{font-size:clamp(1.15rem,6vw,1.7rem);font-weight:800;line-height:1.05}
-.chest{height:9.5dvh;object-fit:contain;margin-left:-6%;filter:drop-shadow(0 4px 4px #0003)}
+.chest{position:absolute;top:69.8%;right:4%;width:25vw;max-width:130px;max-height:11dvh;object-fit:contain;filter:drop-shadow(0 4px 4px #0003)}
 
 /* زر اللعب */
-.play-btn{position:relative;width:min(100%,38dvh);aspect-ratio:630/170;background:url(../assets/ui/btn_play.png) center/100% 100% no-repeat;display:block;transition:transform .12s;filter:drop-shadow(0 5px 5px #0003)}
-.play-btn:active{transform:scale(.97)}
+.play-btn{position:absolute;top:81%;left:50%;transform:translateX(-50%);width:min(66vw,36dvh);max-width:340px;aspect-ratio:630/170;background:url(../assets/ui/btn_play.png) center/100% 100% no-repeat;transition:transform .12s;filter:drop-shadow(0 5px 5px #0003)}
+.play-btn:active{transform:translateX(-50%) scale(.97)}
 .play-label{position:absolute;top:0;bottom:4%;left:13%;right:30%;display:grid;place-items:center;color:#fff;font-weight:800;font-size:clamp(1.15rem,6.4vw,1.9rem);text-shadow:0 2px 0 #1b4d12,0 3px 6px #0006;white-space:nowrap}
 
 /* الشريط العلوي للعبة: ثابت ويعرض مجموع العملات */
@@ -59,11 +60,21 @@ body:not([data-screen="home"]) .scene{opacity:0}
 .coin-chip{display:flex;align-items:center;gap:7px;background:var(--paper);border:1px solid var(--line);border-radius:99px;padding:3px 16px 3px 6px;box-shadow:0 3px 0 #314e4a12;direction:ltr;font-weight:800;font-size:1.25rem;color:var(--teal-dark)}
 .coin-chip img{width:34px;height:34px;object-fit:contain}
 .game-stats{grid-template-columns:repeat(2,1fr)}
-.heart-i{width:22px;height:22px;object-fit:contain;margin:0 1px;vertical-align:middle}
+.heart-i{width:24px;height:24px;object-fit:contain;margin:0 1px;vertical-align:middle}
 .coin-i{width:14px;height:14px;object-fit:contain;vertical-align:-2px}
 .stage-pill.challenge{background:#ffe08a;color:#8a4a00;box-shadow:0 0 0 2px #e5ae53}
 
 /* لوحة أكبر: مربعات أوضح وفراغات أصغر */
-.board-shell{width:min(100% + 30px,calc(100dvh - 255px),520px);padding:3px}
+.board-shell{width:min(100% + 30px,calc(100dvh - 345px),520px);padding:3px}
 #board{gap:3px}
 .cell{border-radius:7px}
+
+/* ملصق التعليمات أسفل شاشة اللعب */
+.rules{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;margin-top:8px;padding:8px;background:var(--paper);border:1px solid var(--line);border-radius:16px;scrollbar-width:none}
+.rules::-webkit-scrollbar{display:none}
+.rule{flex:0 0 86%;scroll-snap-align:start;display:flex;align-items:center;gap:10px;background:#f6eee1;border-radius:12px;padding:8px 10px;font-weight:700;font-size:.82rem;color:#6b4a2f;line-height:1.35}
+.rule-ico{direction:ltr;flex:0 0 auto;display:grid;grid-template-columns:repeat(3,1fr);gap:2px;width:54px;height:54px}
+.rule-ico i{display:grid;place-items:center;background:#e6c9bb;border-radius:3px;position:relative}
+.rule-ico i.x{background:#c9794a}
+.rule-ico i.x::before{content:"✕";color:#fff;font-style:normal;font-size:10px;font-weight:900;line-height:1}
+.rule-ico i.h img{width:100%;height:100%;object-fit:contain}

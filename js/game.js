@@ -204,7 +204,7 @@ function updateHUD(){
  heartBox.replaceChildren();
  for(let k=0;k<hearts;k++){
   const hi=document.createElement("img");
-  hi.src="assets/ui/heart.png"; hi.alt="♥"; hi.className="heart-i"; hi.draggable=false;
+  hi.src="assets/ui/heart_red.svg"; hi.alt="♥"; hi.className="heart-i"; hi.draggable=false;
   heartBox.append(hi);
  }
  if(!hearts)heartBox.textContent="—";
